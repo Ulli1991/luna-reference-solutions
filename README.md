@@ -53,6 +53,10 @@ Data files are byte-identical to the originals (copied from LUNA `tests/data/` a
 `/ptmp/uli/jax-hydro/luna_tests/wd_research/`, `phase0/` and `a15_ext/lit/` on Raven, 2026-10-30); only
 `athenak/README.md` had its `tests/data/...` paths rewritten to this layout. `luna/yee_vortex/` was made here after v1.0, from runs of
 2026-11-05; its end states are FP64 runs stored as float32 (`luna/yee_vortex/README.md`).
+`luna/grid_verify/` and `luna-cpp/grid_verify/` (2026-12-02) are the 128³ agreement states of luna-cpp's fixed-grid verification against
+LUNA (luna-cpp `scripts/grid_verify_a100.sh`): Sedov 3D (minmod, MC) and the 3D sound wave (MC, periodic) after 100 FP64 steps from
+LUNA's initial state; LUNA's states, and luna-cpp's default (FMA) build, which agrees to rounding. luna-cpp's bit-exact build gives
+LUNA's bits (sha256 in the npz), so it is not stored; cases with the same bits (floors, reflective walls) are named in the npz.
 
 ## Changing a file
 
