@@ -52,7 +52,10 @@ take precedence. Notes that say `unknown` mark terms not yet established. Most n
 Data files are byte-identical to the originals (copied from LUNA `tests/data/` at 2763e7f, from
 `/ptmp/uli/jax-hydro/luna_tests/wd_research/`, `phase0/` and `a15_ext/lit/` on Raven, 2026-10-30); only
 `athenak/README.md` had its `tests/data/...` paths rewritten to this layout. `luna/yee_vortex/` was made here after v1.0, from runs of
-2026-11-05; its end states are FP64 runs stored as float32 (`luna/yee_vortex/README.md`).
+2026-11-05; its end states are FP64 runs stored as float32 (`luna/yee_vortex/README.md`). `luna/grid_bits/`, `luna/sedov3d/` and
+`luna/sound3d/` (2026-11-19) are LUNA's fixed-grid step and final states in FP64 for luna-cpp's fixed-grid mode (luna-cpp branch
+`fixed-grid`, `scripts/luna_grid_bits.py` and `scripts/luna_grid_refs.py`): a few steps from a state given by an exact formula, against
+which luna-cpp's grid gives the same bits; Sedov 3D at 128³ to 1e4 yr; luna-cpp's 3D sound wave at amplitudes 1e-3 and 1e-6, nx 64 and 128 (the nx 256 states, 2 x 42 MB, are not stored; their sha256 is in the manifest's provenance).
 `luna/grid_verify/` and `luna-cpp/grid_verify/` (2026-12-02) are the 128³ agreement states of luna-cpp's fixed-grid verification against
 LUNA (luna-cpp `scripts/grid_verify_a100.sh`): Sedov 3D (minmod, MC) and the 3D sound wave (MC, periodic) after 100 FP64 steps from
 LUNA's initial state; LUNA's states, and luna-cpp's default (FMA) build, which agrees to rounding. luna-cpp's bit-exact build gives
