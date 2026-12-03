@@ -1,4 +1,6 @@
-# Gap analysis: which LUNA validation problem has which reference (2026-10-30; phase B update the same day)
+# Gap analysis: which validation problem has which reference (`numerical-reference-solutions`, formerly `luna-reference-solutions`)
+
+> **Repository scope & Zenodo continuity:** This repository is transitioning from `luna-reference-solutions` to `numerical-reference-solutions` under the persistent Zenodo concept DOI [`10.5281/zenodo.23876670`](https://doi.org/10.5281/zenodo.23876670) (v1.0: `10.5281/zenodo.23876671`). Existing hydrodynamics/microphysics paths (`<source-code>/<problem>/<file>`) remain unchanged; collisionless and collisional N-body references live under `nbody/<source-code>/<problem>/<file>` with `"domain": "nbody"` and `"kind"` in `{"trajectory", "ensemble", "profile_1d"}`.
 
 Phase B (2026-10-30): A5, A9, A10, A11 (config 3), Shu-Osher and Titarev-Toro now gate against AthenaK in LUNA's tests
 (`tests/_athenak.py`); their LUNA-self references remain as labelled regressions.
@@ -82,6 +84,19 @@ missing; they are not yet routed through `luna.reference_data`.
 |---|---|---|---|
 | M1 / M2 transport, ionisation, sources | exact / self-consistency | none | Iliev et al. 2006 comparison curves (A19) not stored; M2 learned-closure weights live in LUNA (`src/luna/radiation/*.npz`, model parameters, not a reference) |
 | ionisation front (Iliev 1) | open | none | see A19 |
+
+## N-body dynamics (`nbody/`, for `rumi-cpp` and LUNA collisionless/collisional tests)
+
+Schema enforced by `make_manifest.py` (`./make_manifest.sh --check`): `nbody/<source_code>/<problem>/*.npz` with `"domain": "nbody"` and `"kind"` in `{"trajectory", "ensemble", "profile_1d"}` (`trajectory` requires `t`, `masses`, `pos`, `vel`, `energy`; `ensemble` requires summary quantile keys; `profile_1d` requires `r`).
+
+| problem | kind | gated reference | external reference here | missing for an external gate |
+|---|---|---|---|---|
+| Kepler two-body (eccentric e = 0..0.999) | `trajectory` | analytic Kepler solver | none yet (`nbody/scipy/kepler/` optional sanity) | analytic is exact; high-e regularized `ketju`/`mstar` trajectory optional |
+| Chenciner-Montgomery figure-8 three-body | `trajectory` | self-convergence | none yet | generate `nbody/scipy/figure8/` (DOP853 `rtol=1e-13`) and/or `nbody/mstar/figure8/` |
+| Sitnikov / hierarchical triple | `trajectory` | open | none yet | generate `nbody/scipy/sitnikov/` and `nbody/ketju/hierarchical_triple/` |
+| Pythagorean three-body (Burrau 1913; Szebehely & Peters 1967) | `trajectory` (t < t_Lyap) + `ensemble` (post-escape) | open | none yet | regularized `ketju`/`mstar` trajectory + perturbed ensemble quantiles (`q16`, `q50`, `q84`) |
+| Plummer / Hernquist equilibrium spheres | `profile_1d` | analytic profiles | none yet | `nbody/rumi-cpp/plummer/` + `rebound`/`gadget` relaxed radial profiles |
+| Cold collapse / core-collapse N-body cluster | `ensemble` | open | none yet | ensemble quantile time series (`r_lagr` / binding energy quantiles) from `mstar` / `ketju` / `rumi-cpp` |
 
 ## Not taken (exist, but superseded or raw)
 

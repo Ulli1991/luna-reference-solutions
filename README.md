@@ -1,10 +1,10 @@
-# luna-reference-solutions
+# numerical-reference-solutions (formerly `luna-reference-solutions`)
 
-Cite: [`CITATION.cff`](CITATION.cff) (Zenodo DOI after the first release). Code: [LUNA](https://github.com/Ulli1991/LUNA), DOI [10.5281/zenodo.23874689](https://doi.org/10.5281/zenodo.23874689).
+Cite: [`CITATION.cff`](CITATION.cff) — Zenodo concept DOI [`10.5281/zenodo.23876670`](https://doi.org/10.5281/zenodo.23876670) (resolves across all releases, preserving citation continuity across the `luna-reference-solutions` -> `numerical-reference-solutions` rename; v1.0 is [`10.5281/zenodo.23876671`](https://doi.org/10.5281/zenodo.23876671)). Codes: [LUNA](https://github.com/Ulli1991/LUNA) (DOI [`10.5281/zenodo.23874689`](https://doi.org/10.5281/zenodo.23874689)), `luna-cpp`, and `rumi-cpp`.
 
-Reference solutions for the test suite of the LUNA astrophysical hydrodynamics code. The repository collects what
-LUNA's tests are checked against, each file with its sha256, source code and version, how it was produced, the
-LUNA tests that read it and its licence terms in MANIFEST.json. Provided are: AthenaK runs from LUNA's initial
+Reference solutions for numerical astrophysics test suites — hydrodynamics, self-gravity, microphysics, and collisionless / collisional N-body dynamics. The repository collects what
+LUNA's, `luna-cpp`'s, and `rumi-cpp`'s tests are checked against, each file with its sha256, source code and version, how it was produced, the
+tests that read it and its licence terms in MANIFEST.json. Provided are: AthenaK runs from LUNA's initial
 conditions at high resolution (PPMX/RK4 and PLM), reduced to the tests' metrics, for shock tubes (Shu-Osher,
 Titarev-Toro, Woodward-Colella), 2D Riemann problems and the Liska-Wendroff implosion, Kelvin-Helmholtz (McNally
 et al. 2012), Rayleigh-Taylor and Richtmyer-Meshkov instabilities, the Gresho vortex, sound and Jeans waves, an
@@ -12,33 +12,44 @@ isothermal atmosphere, Taylor-Green and the Evrard collapse; Arepo and mini-RAMS
 top-hat collapse, and Arepo white-dwarf models and one-zone nuclear burns; AMReX Microphysics outputs (Helmholtz
 equation of state, aprox13 rates and right-hand side, screening, neutrino losses, helium burning, Chapman-Jouguet
 detonations); pseudo-spectral Taylor-Green runs and published Brachet et al. (1983) data; Pencil Code curves
-digitised from McNally et al. (2012); JAX-AMR parity outputs; a subset of the Timmes-Swesty Helmholtz table; and
-LUNA's own high-resolution outputs, which serve as regression references only.
+digitised from McNally et al. (2012); JAX-AMR parity outputs; a subset of the Timmes-Swesty Helmholtz table;
+high-precision N-body trajectories, ensembles, and radial profiles (`nbody/`); and
+LUNA's / `luna-cpp`'s / `rumi-cpp`'s own high-resolution outputs, which serve as regression references only.
 
-Reference solutions that the LUNA hydrodynamics code (github.com/Ulli1991/LUNA) is compared against, one directory
-per code, then per problem. LUNA itself holds code only; its tests and tools find this repository through
-`luna.reference_data.reference_path("<code>/<problem>/<file>")`, which checks every file's sha256 against
+Hydrodynamics references sit at `<source-code>/<problem>/<file>` (preserving 100% path compatibility with existing `luna-reference-solutions` consumers), while N-body references live under `nbody/<source-code>/<problem>/<file>`. LUNA itself holds code only; its tests and tools find this repository through
+`luna.reference_data.reference_path("<rel-path>")`, which checks every file's sha256 against
 `MANIFEST.json` and fails (never skips) when the repository or a file is missing or altered.
 
-Where LUNA looks: `$LUNA_REFERENCE_SOLUTIONS`, else a sibling checkout `../luna-reference-solutions` next to the
-LUNA repository, else `~/luna-reference-solutions`.
+Where LUNA looks: `$NUMERICAL_REFERENCE_SOLUTIONS`, else `$LUNA_REFERENCE_SOLUTIONS`, else a sibling checkout `../numerical-reference-solutions` (falling back to `../luna-reference-solutions`) next to the
+LUNA repository, else `~/numerical-reference-solutions` (falling back to `~/luna-reference-solutions`).
 
 ## Layout
 
-    <source-code>/<problem>/<file>
+    <source-code>/<problem>/<file>          # hydrodynamics, microphysics, EOS, radiation
+    nbody/<source-code>/<problem>/<file>    # N-body trajectories, chaotic ensembles, 1D profiles
 
 | directory | what | external? |
 |---|---|---|
 | `athenak/` | AthenaK runs from LUNA's ICs, reduced with LUNA's test metrics (`athenak/README.md` has the full provenance) | external code |
-| `arepo/` | Arepo: A16 comoving cross-check (public Arepo); WD models A/A2 and the burn grid (Arepo2_WD branch); luna-cpp's super-hard 1D tube (developers' master e6227faf, `arepo/super_tube/README.md`) | external code |
+| `arepo/` | Arepo: A16 comoving cross-check (public Arepo); WD models A/A2/B and the burn grid (Arepo2_WD branch); luna-cpp's super-hard 1D tube (developers' master e6227faf, `arepo/super_tube/README.md`) | external code |
 | `gizmo/` | GIZMO (github.com/pfhopkins/gizmo, gpu_kokkos_unified 7fe8985): luna-cpp's super-hard 1D tube with MFM and MFV (`gizmo/super_tube/README.md`) | external code |
 | `ramses/` | mini-ramses: A16 comoving cross-check | external code |
 | `microphysics/` | AMReX-Astro Microphysics 99b9b47 outputs (Helmholtz EOS, burns, CJ detonation, aprox13 RHS, screen5, sneut5, rates) | external code |
 | `pencil/` | McNally, Lyra & Passy (2012) Pencil Code curves, digitised from the paper's figures | external (published) |
 | `spectral/` | pseudo-spectral Taylor-Green runs (euler3d, the LUNA author's spectral code) | independent code |
 | `tables/` | input table subsets (Timmes-Swesty Helmholtz table, the nodes the references touch) | external table |
+| `jaxamr/` | JA4S/JAX-AMR 2D prolong/restrict parity outputs | external code |
 | `luna/` | **LUNA's own high-resolution / frozen outputs: regression only, not external.** A pass against these says LUNA did not change, not that it is right (`luna/yee_vortex/README.md` for the Yee vortex data) | LUNA |
 | `luna-cpp/` | luna-cpp (the Voronoi moving-mesh hydro) final states: Sedov 3D, vortex and sound waves 3D, KH 2D, the 1D ladder, the super-hard 1D tube v2 (with its initial cells for other codes), the derivative examples (`luna-cpp/autodiff_examples/`, with LUNA's runs in `luna/autodiff_examples/`): regression only, not external | luna-cpp |
+| `nbody/` | Collisionless & collisional N-body references (`nbody/<source-code>/<problem>/*.npz` from `ketju`, `mstar`, `scipy` DOP853, `rebound`, and `rumi-cpp` regression baselines) | external + rumi-cpp |
+
+### N-body schema (`nbody/`)
+
+Entries under `nbody/<source_code>/<problem>/*.npz` carry optional `"domain"` (`"hydro"` | `"nbody"`, set to `"nbody"` for `nbody/*`) and `"kind"` (`"trajectory"` | `"ensemble"` | `"profile_1d"`) fields in `MANIFEST.json` (existing hydro entries omit both fields so `MANIFEST.json` stays byte-for-byte compatible):
+
+- **`"trajectory"`** (deterministic orbits, e.g. Kepler two-body, figure-8 three-body, Sitnikov, short-Lyapunov regularized runs): `.npz` must contain `t`, `masses`, `pos`, `vel`, `energy` (plus `provenance`).
+- **`"ensemble"`** (chaotic N-body problems beyond a few Lyapunov times, e.g. Pythagorean three-body ensembles, core-collapse cluster ensembles): `.npz` must contain summary quantile arrays (e.g. `q16`/`q50`/`q84` or `*_q16`/`*_q50`/`*_q84` / `*_quantiles`).
+- **`"profile_1d"`** (equilibrium or relaxed phase-space profiles, e.g. Plummer / Hernquist / King radial profiles): `.npz` must contain `r` alongside profile arrays (`rho`, `sigma2`, enclosed mass, etc.).
 
 ## Provenance and licences
 
@@ -63,8 +74,8 @@ LUNA's bits (sha256 in the npz), so it is not stored; cases with the same bits (
 
 ## Changing a file
 
-Add or replace the file, extend the matching rule in `make_manifest.sh` (an unmatched file stops the script),
-run `bash make_manifest.sh`, commit both. A LUNA test then fails on the sha256 until the manifest is committed.
+Add or replace the file, extend the matching rule in `make_manifest.py` (an unmatched file or an invalid `nbody/` `.npz` schema stops the generator),
+run `./make_manifest.sh` (portable across macOS and Linux; `./make_manifest.sh --check` verifies `MANIFEST.json` without writing), and commit both. A LUNA test then fails on the sha256 until the manifest and `reference-solutions.lock` are updated.
 
 ## Gaps
 
