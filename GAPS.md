@@ -15,22 +15,22 @@ Paths are relative to this repository.
 
 | ID | problem | gated reference in LUNA | external reference here | missing for an external gate |
 |---|---|---|---|---|
-| A1 | linear sound wave | exact | `sound_wave/athenak/` (PLM, PPMX, 32..1024) | nothing (exact is the gate; AthenaK is context) |
+| A1 | linear sound wave | exact | `hydro_1d/sound_wave/athenak/` (PLM, PPMX, 32..1024) | nothing (exact is the gate; AthenaK is context) |
 | A2 | AMR seam pair | exact | none | AthenaK AMR `amr_linwave` run not done |
-| A3 | LW smooth advection | exact | `lw_smooth_advection/athenak/` | nothing (context) |
-| A4 | Gresho static/moving | exact | `gresho_vortex/athenak/` | nothing (context) |
-| A5 | McNally KH | literature (Pencil curves `mcnally_kh/pencil/`) + **external** field (AthenaK PPMX 4096^2, `mcnally_kh/athenak/a5_ppmx_rk4_4096.npz`; LUNA van Leer within 5 % of AthenaK PLM, 3-4 % above it in V_y); LUNA-self field kept as regression | `mcnally_kh/athenak/` | nothing (an AthenaK PLM run at CFL 0.8 would say whether the V_y gap is LUNA's larger time step) |
-| A6 | isothermal atmosphere | exact | `isothermal_atmosphere/athenak/` | nothing (context) |
-| A7 | Jeans wave | exact | `jeans_wave/athenak/` | nothing (context); CFL-0.4 variant (`luna_tests/a07_a08_ak/cfl04/`) not taken |
-| A8 | Evrard energy | budget (self-consistency) | `evrard/athenak/` | Arepo/Gadget Evrard not run; energy gate is a budget, no external curve gated |
-| A9 | Woodward-Colella / odd-even | **external** (AthenaK PPMX 16384, `woodward_colella/athenak/a9_ppmx_rk4_16384.npz`; van Leer vs AthenaK PLM matched); LUNA-self kept as regression | `woodward_colella/athenak/` (PLM/PPMX/PPM4 1D 16384) | AthenaK PLM per-N fields not stored (the matched bound uses a triangle upper bound) |
-| A10 | LW implosion | **external** at t = 0.045 (AthenaK PPMX 6400^2 no-FMA; van Leer vs AthenaK PLM matched); late time (t = 2.5) LUNA-self, regression only | `lw_implosion/athenak/` | no converged late-time reference in either code |
-| A11 | Kurganov-Tadmor 3, 6 | exact 1D wall strips; config 3 outside the core **external** (AthenaK PPMX 8192^2; van Leer vs AthenaK PLM matched); cores and config 6 LUNA-self, regression only | `kt_riemann/athenak/` (PPMX 8192^2) | config 6: AthenaK PPMX rolls the slip lines up (4096 vs 8192 L1 0.044), no external laminar reference; cores do not converge in either code |
+| A3 | LW smooth advection | exact | `hydro_2d/lw_smooth_advection/athenak/` | nothing (context) |
+| A4 | Gresho static/moving | exact | `hydro_2d/gresho_vortex/athenak/` | nothing (context) |
+| A5 | McNally KH | literature (Pencil curves `hydro_2d/kh_mcnally/pencil/`) + **external** field (AthenaK PPMX 4096^2, `hydro_2d/kh_mcnally/athenak/a5_ppmx_rk4_4096.npz`; LUNA van Leer within 5 % of AthenaK PLM, 3-4 % above it in V_y); LUNA-self field kept as regression | `hydro_2d/kh_mcnally/athenak/` | nothing (an AthenaK PLM run at CFL 0.8 would say whether the V_y gap is LUNA's larger time step) |
+| A6 | isothermal atmosphere | exact | `hydro_2d/isothermal_atmosphere/athenak/` | nothing (context) |
+| A7 | Jeans wave | exact | `gravity/jeans_wave/athenak/` | nothing (context); CFL-0.4 variant (`luna_tests/a07_a08_ak/cfl04/`) not taken |
+| A8 | Evrard energy | budget (self-consistency) | `gravity/evrard_periodic/athenak/` | Arepo/Gadget Evrard not run; energy gate is a budget, no external curve gated |
+| A9 | Woodward-Colella / odd-even | **external** (AthenaK PPMX 16384, `hydro_1d/woodward_colella/athenak/a9_ppmx_rk4_16384.npz`; van Leer vs AthenaK PLM matched); LUNA-self kept as regression | `hydro_1d/woodward_colella/athenak/` (PLM/PPMX/PPM4 1D 16384) | AthenaK PLM per-N fields not stored (the matched bound uses a triangle upper bound) |
+| A10 | LW implosion | **external** at t = 0.045 (AthenaK PPMX 6400^2 no-FMA; van Leer vs AthenaK PLM matched); late time (t = 2.5) LUNA-self, regression only | `hydro_2d/lw_implosion/athenak/` | no converged late-time reference in either code |
+| A11 | Kurganov-Tadmor 3, 6 | exact 1D wall strips; config 3 outside the core **external** (AthenaK PPMX 8192^2; van Leer vs AthenaK PLM matched); cores and config 6 LUNA-self, regression only | `hydro_2d/kt_riemann/athenak/` (PPMX 8192^2) | config 6: AthenaK PPMX rolls the slip lines up (4096 vs 8192 L1 0.044), no external laminar reference; cores do not converge in either code |
 | A12 | Kamm-Timmes Sedov | closed | none | not planned |
-| A13 | Rayleigh-Taylor | exact (linear growth) | `rayleigh_taylor/athenak/` | nothing (context) |
-| A14 | Richtmyer-Meshkov | exact (linear) | `richtmyer_meshkov/athenak/` (printed by the GPU test) | nothing (context) |
-| A15 | Taylor-Green inviscid / Re_eff | spectral (`taylor_green/spectral/`, `taylor_green_viscous/spectral/`) | `taylor_green/athenak/` (K(t), Re_eff), `taylor_green_brachet1983/spectral/` | Re 3200 spectral reference open; AthenaK raw 13 GB in `luna_tests/a15_ext/ak` not reduced beyond 256^3 |
-| A16 | comoving adiabatic expansion, top-hat | exact | `cosmo_a16_xcheck/arepo/`, `cosmo_a16_xcheck/ramses/` | printed, never gated (both codes miss the gamma-7/5 term) |
+| A13 | Rayleigh-Taylor | exact (linear growth) | `hydro_2d/rayleigh_taylor/athenak/` | nothing (context) |
+| A14 | Richtmyer-Meshkov | exact (linear) | `hydro_2d/richtmyer_meshkov/athenak/` (printed by the GPU test) | nothing (context) |
+| A15 | Taylor-Green inviscid / Re_eff | spectral (`hydro_3d/taylor_green/spectral/`, `hydro_3d/taylor_green/spectral/`) | `hydro_3d/taylor_green/athenak/` (K(t), Re_eff), `hydro_3d/taylor_green/spectral/` | Re 3200 spectral reference open; AthenaK raw 13 GB in `luna_tests/a15_ext/ak` not reduced beyond 256^3 |
+| A16 | comoving adiabatic expansion, top-hat | exact | `gravity/cosmo_comoving/arepo/`, `gravity/cosmo_comoving/ramses/` | printed, never gated (both codes miss the gamma-7/5 term) |
 | A17 | Keplerian disc | exact (steady state) | none | AthenaK pgen (point mass) not written; GIZMO IC exists (`luna_tests/lit_a17/ic_gizmo`), no GIZMO run |
 | A18 | Guderley surrogate | exact (self-similar alpha) | none | AthenaK not run |
 | A19 | Iliev 1 / M1 front | open | none | Iliev et al. 2006 comparison-code curves not digitised; AthenaK radiation is not M1 |
@@ -40,9 +40,9 @@ Galilean, low Mach, well-balanced, la14379: **exact** (in LUNA's code); no exter
 
 | problem | gated reference | external reference here | missing |
 |---|---|---|---|
-| Shu-Osher | **external** (AthenaK PPMX 16384, `shu_osher/athenak/`; van Leer vs AthenaK PLM matched); LUNA-self kept as regression | `shu_osher/athenak/` (PPMX 16384 + 8192, PPMX/PLM 256..2048) | nothing |
-| Titarev-Toro | **external** (AthenaK PPMX 65536, `titarev_toro/athenak/`; van Leer vs AthenaK PLM matched); LUNA-self kept as regression | `titarev_toro/athenak/` (PPMX 65536 + 32768, PPMX/PLM 1024..8192) | nothing |
-| Yee vortex | exact (the initial state; `tests/test_hydro_accuracy_yee.py`), with a periodic-image floor | none (`yee_vortex/luna/` is LUNA-self: per-limiter norms, 2D fields at 512^2, sound-wave control on the same settings; regression only, no test reads it) | AthenaK run from LUNA's ICs not done (PLM and PPMX, as for the Gresho vortex, `gresho_vortex/athenak/`); the exact solution stays the gate, AthenaK would be context |
+| Shu-Osher | **external** (AthenaK PPMX 16384, `hydro_1d/shu_osher/athenak/`; van Leer vs AthenaK PLM matched); LUNA-self kept as regression | `hydro_1d/shu_osher/athenak/` (PPMX 16384 + 8192, PPMX/PLM 256..2048) | nothing |
+| Titarev-Toro | **external** (AthenaK PPMX 65536, `hydro_1d/titarev_toro/athenak/`; van Leer vs AthenaK PLM matched); LUNA-self kept as regression | `hydro_1d/titarev_toro/athenak/` (PPMX 65536 + 32768, PPMX/PLM 1024..8192) | nothing |
+| Yee vortex | exact (the initial state; `tests/test_hydro_accuracy_yee.py`), with a periodic-image floor | none (`hydro_2d/yee_vortex/luna/` is LUNA-self: per-limiter norms, 2D fields at 512^2, sound-wave control on the same settings; regression only, no test reads it) | AthenaK run from LUNA's ICs not done (PLM and PPMX, as for the Gresho vortex, `hydro_2d/gresho_vortex/athenak/`); the exact solution stays the gate, AthenaK would be context |
 | Agertz blob / KH / RT mixing | regression only (self-bounded) | none | AthenaK blob runs exist raw (`luna_tests/blob/ak`, 203 GB, `.hst` histories); reduce the cloud-mass histories |
 | site pages (sod, sedov, kh, rm, rt, a10) | - | partly (`athenak/*` for rm, rt, a10, kh) | `luna_tests/site/ak/` (22 GB raw) not reduced |
 
@@ -51,19 +51,19 @@ Galilean, low Mach, well-balanced, la14379: **exact** (in LUNA's code); no exter
 | problem | gated reference | external | missing |
 |---|---|---|---|
 | Maclaurin spheroid, polytrope pulsation, Jeans | exact | none | none needed |
-| Evrard collapse energy | budget | `evrard/athenak/` (A8) | Arepo/Gadget Evrard energy curve not run |
+| Evrard collapse energy | budget | `gravity/evrard_periodic/athenak/` (A8) | Arepo/Gadget Evrard energy curve not run |
 | DM growth, hydro-coupled cosmology, MUSIC blocks | exact (linear growth) / self-consistency | none | no Arepo/RAMSES cosmological box stored (Arepo `cosmo_l9_dmo` snapshot only referenced by a plot script) |
 
 ## Nuclear, EOS, white dwarfs
 
 | problem | gated reference | external here | missing |
 |---|---|---|---|
-| Helmholtz EOS | external | `helmholtz_eos/microphysics/`, `helmholtz/tables/` | Helmholtz table redistribution terms unknown |
-| aprox13 rates, RHS, screen5, sneut5 | external | `nuclear_rates/microphysics/`, `aprox13_rhs/`, `screen5/`, `sneut5/` | none |
-| He burn, CJ detonation | external | `helium_burn/microphysics/`, `detonation_cj/` | none |
-| one-zone burn grid | none in LUNA | `burn_grid/arepo/` (13 and 55 species) | no LUNA test reads it yet (port of Arepo `burn_grid` planned) |
-| 1D WD detonation (models A, A2) | none in LUNA | `wd_model_A/arepo/`, `wd_model_A2/arepo/`, initial star `wd_initial_model/luna/` | LUNA WD pilot stalled (cold surface cell); no test; Arepo2_WD licence unknown |
-| stellar runner | LUNA-self (`stellar/luna/stellar_golden.npz`) | none | regression only by design |
+| Helmholtz EOS | external | `microphysics/helmholtz_eos/microphysics/`, `microphysics/helmholtz_eos/tables/` | Helmholtz table redistribution terms unknown |
+| aprox13 rates, RHS, screen5, sneut5 | external | `microphysics/nuclear_rates/microphysics/`, `aprox13_rhs/`, `screen5/`, `sneut5/` | none |
+| He burn, CJ detonation | external | `microphysics/helium_burn/microphysics/`, `detonation_cj/` | none |
+| one-zone burn grid | none in LUNA | `microphysics/burn_grid/arepo/` (13 and 55 species) | no LUNA test reads it yet (port of Arepo `burn_grid` planned) |
+| 1D WD detonation (models A, A2) | none in LUNA | `stellar/wd_detonation_1d/arepo/model_A/`, `stellar/wd_detonation_1d/arepo/model_A2/`, initial star `stellar/wd_detonation_1d/luna/` | LUNA WD pilot stalled (cold surface cell); no test; Arepo2_WD licence unknown |
+| stellar runner | LUNA-self (`code_checks/stellar_golden/luna/stellar_golden.npz`) | none | regression only by design |
 
 ## Chemistry (all references outside this repository)
 
@@ -100,8 +100,8 @@ Schema enforced by `make_manifest.py` (`./make_manifest.sh --check`): `nbody/<pr
 
 ## Not taken (exist, but superseded or raw)
 
-- `luna_tests/a07_a08_ak/a8_*_64.npz`, `prelim/`, `cfl04/`: earlier/variant AthenaK A7/A8 reductions, superseded by `jeans_wave/athenak/`, `evrard/athenak/`.
-- `luna_tests/athenak/rt/rt_ppmx_rk4_256_partial.npz`: partial, superseded by `rayleigh_taylor/athenak/rt_ppmx_rk4_512.npz`.
-- `luna_tests/phase0/tg_pack_*.npz`: pack-tolerance variants of `taylor_green/spectral/tg_spectral_N128.npz`.
+- `luna_tests/a07_a08_ak/a8_*_64.npz`, `prelim/`, `cfl04/`: earlier/variant AthenaK A7/A8 reductions, superseded by `gravity/jeans_wave/athenak/`, `gravity/evrard_periodic/athenak/`.
+- `luna_tests/athenak/rt/rt_ppmx_rk4_256_partial.npz`: partial, superseded by `hydro_2d/rayleigh_taylor/athenak/rt_ppmx_rk4_512.npz`.
+- `luna_tests/phase0/tg_pack_*.npz`: pack-tolerance variants of `hydro_3d/taylor_green/spectral/tg_spectral_N128.npz`.
 - `wd_research/arepo_refs/superseded_subsampled_table/`, `wd_research/wd_ic/wd_1p0_co_arepo_shells.npz` (Arepo-example shell construction, unclear provenance).
 - `luna_tests/*/luna*.npz`: LUNA run outputs for docs/plots, not references.
