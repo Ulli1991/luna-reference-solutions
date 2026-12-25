@@ -16,7 +16,7 @@ digitised from McNally et al. (2012); JAX-AMR parity outputs; a subset of the Ti
 high-precision N-body trajectories, ensembles, and radial profiles (`nbody/`); and
 LUNA's / `luna-cpp`'s / `rumi-cpp`'s own high-resolution outputs, which serve as regression references only.
 
-Hydrodynamics references sit at `<source-code>/<problem>/<file>` (preserving 100% path compatibility with existing `luna-reference-solutions` consumers), while N-body references live under `nbody/<source-code>/<problem>/<file>`. LUNA itself holds code only; its tests and tools find this repository through
+References are laid out by problem: `<problem>/<source-code>/<file>`, with N-body references under `nbody/<problem>/<source-code>/<file>`. Until 2026-12 the layout was by code (`<source-code>/<problem>/<file>`); every entry of `MANIFEST.json` keeps that path as `legacy_path`, so a consumer that still asks for an old path can be served by one lookup. LUNA itself holds code only; its tests and tools find this repository through
 `luna.reference_data.reference_path("<rel-path>")`, which checks every file's sha256 against
 `MANIFEST.json` and fails (never skips) when the repository or a file is missing or altered.
 
@@ -25,27 +25,37 @@ LUNA repository, else `~/numerical-reference-solutions` (falling back to `~/luna
 
 ## Layout
 
-    <source-code>/<problem>/<file>          # hydrodynamics, microphysics, EOS, radiation
-    nbody/<source-code>/<problem>/<file>    # N-body trajectories, chaotic ensembles, 1D profiles
+    <problem>/<source-code>/<file>          # hydrodynamics, microphysics, EOS, radiation
+    nbody/<problem>/<source-code>/<file>    # N-body trajectories, chaotic ensembles, 1D profiles
+    codes/<source-code>/README.md           # provenance that covers all of one code's runs
 
-| directory | what | external? |
+One directory per problem; under it one directory per code that ran it. A new run goes in `<problem>/<your-code>/`.
+Example: `woodward_colella/athenak/` and `woodward_colella/luna/`; `super_tube_v2/{arepo,gizmo,luna,luna-cpp}/`.
+
+**Every npz must hold the git hash of the code it was run with** (a scalar key named `commit`, `git_rev`, `provenance` or
+`version`). `./make_manifest.sh --check` refuses a new npz without one. 19 older files do not carry one; they are listed as
+`KNOWN_WITHOUT_COMMIT` in `make_manifest.py`, and that list must not grow.
+
+The source-code directories found under the problems:
+
+| source-code directory | what | external? |
 |---|---|---|
-| `athenak/` | AthenaK runs from LUNA's ICs, reduced with LUNA's test metrics (`athenak/README.md` has the full provenance) | external code |
-| `arepo/` | Arepo: A16 comoving cross-check (public Arepo); WD models A/A2/B and the burn grid (Arepo2_WD branch); luna-cpp's super-hard 1D tube (developers' master e6227faf, `arepo/super_tube/README.md`) | external code |
-| `gizmo/` | GIZMO (github.com/pfhopkins/gizmo, gpu_kokkos_unified 7fe8985): luna-cpp's super-hard 1D tube with MFM and MFV (`gizmo/super_tube/README.md`) | external code |
+| `athenak/` | AthenaK runs from LUNA's ICs, reduced with LUNA's test metrics (`codes/athenak/README.md` has the full provenance) | external code |
+| `arepo/` | Arepo: A16 comoving cross-check (public Arepo); WD models A/A2/B and the burn grid (Arepo2_WD branch); luna-cpp's super-hard 1D tube (developers' master e6227faf, `super_tube/arepo/README.md`) | external code |
+| `gizmo/` | GIZMO (github.com/pfhopkins/gizmo, gpu_kokkos_unified 7fe8985): luna-cpp's super-hard 1D tube with MFM and MFV (`super_tube/gizmo/README.md`) | external code |
 | `ramses/` | mini-ramses: A16 comoving cross-check | external code |
 | `microphysics/` | AMReX-Astro Microphysics 99b9b47 outputs (Helmholtz EOS, burns, CJ detonation, aprox13 RHS, screen5, sneut5, rates) | external code |
 | `pencil/` | McNally, Lyra & Passy (2012) Pencil Code curves, digitised from the paper's figures | external (published) |
 | `spectral/` | pseudo-spectral Taylor-Green runs (euler3d, the LUNA author's spectral code) | independent code |
 | `tables/` | input table subsets (Timmes-Swesty Helmholtz table, the nodes the references touch) | external table |
 | `jaxamr/` | JA4S/JAX-AMR 2D prolong/restrict parity outputs | external code |
-| `luna/` | **LUNA's own high-resolution / frozen outputs: regression only, not external.** A pass against these says LUNA did not change, not that it is right (`luna/yee_vortex/README.md` for the Yee vortex data) | LUNA |
-| `luna-cpp/` | luna-cpp (the Voronoi moving-mesh hydro) final states: Sedov 3D, vortex and sound waves 3D, KH 2D, the 1D ladder, the super-hard 1D tube v2 (with its initial cells for other codes), the derivative examples (`luna-cpp/autodiff_examples/`, with LUNA's runs in `luna/autodiff_examples/`): regression only, not external | luna-cpp |
-| `nbody/` | Collisionless & collisional N-body references (`nbody/<source-code>/<problem>/*.npz` from `ketju`, `mstar`, `scipy` DOP853, `rebound`, and `rumi-cpp` regression baselines) | external + rumi-cpp |
+| `luna/` | **LUNA's own high-resolution / frozen outputs: regression only, not external.** A pass against these says LUNA did not change, not that it is right (`yee_vortex/luna/README.md` for the Yee vortex data) | LUNA |
+| `luna-cpp/` | luna-cpp (the Voronoi moving-mesh hydro) final states: Sedov 3D, vortex and sound waves 3D, KH 2D, the 1D ladder, the super-hard 1D tube v2 (with its initial cells for other codes), the derivative examples (`autodiff_examples/luna-cpp/`, with LUNA's runs in `autodiff_examples/luna/`): regression only, not external | luna-cpp |
+| `nbody/` | Collisionless & collisional N-body references (`nbody/<problem>/<source-code>/*.npz` from `ketju`, `mstar`, `scipy` DOP853, `rebound`, and `rumi-cpp` regression baselines) | external + rumi-cpp |
 
 ### N-body schema (`nbody/`)
 
-Entries under `nbody/<source_code>/<problem>/*.npz` carry optional `"domain"` (`"hydro"` | `"nbody"`, set to `"nbody"` for `nbody/*`) and `"kind"` (`"trajectory"` | `"ensemble"` | `"profile_1d"`) fields in `MANIFEST.json` (existing hydro entries omit both fields so `MANIFEST.json` stays byte-for-byte compatible):
+Entries under `nbody/<problem>/<source_code>/*.npz` carry optional `"domain"` (`"hydro"` | `"nbody"`, set to `"nbody"` for `nbody/*`) and `"kind"` (`"trajectory"` | `"ensemble"` | `"profile_1d"`) fields in `MANIFEST.json` (existing hydro entries omit both fields so `MANIFEST.json` stays byte-for-byte compatible):
 
 - **`"trajectory"`** (deterministic orbits, e.g. Kepler two-body, figure-8 three-body, Sitnikov, short-Lyapunov regularized runs): `.npz` must contain `t`, `masses`, `pos`, `vel`, `energy` (plus `provenance`).
 - **`"ensemble"`** (chaotic N-body problems beyond a few Lyapunov times, e.g. Pythagorean three-body ensembles, core-collapse cluster ensembles): `.npz` must contain summary quantile arrays (e.g. `q16`/`q50`/`q84` or `*_q16`/`*_q50`/`*_q84` / `*_quantiles`).
@@ -62,12 +72,12 @@ take precedence. Notes that say `unknown` mark terms not yet established. Most n
 
 Data files are byte-identical to the originals (copied from LUNA `tests/data/` at 2763e7f, from
 `/ptmp/uli/jax-hydro/luna_tests/wd_research/`, `phase0/` and `a15_ext/lit/` on Raven, 2026-10-30); only
-`athenak/README.md` had its `tests/data/...` paths rewritten to this layout. `luna/yee_vortex/` was made here after v1.0, from runs of
-2026-11-05; its end states are FP64 runs stored as float32 (`luna/yee_vortex/README.md`). `luna/grid_bits/`, `luna/sedov3d/` and
-`luna/sound3d/` (2026-11-19) are LUNA's fixed-grid step and final states in FP64 for luna-cpp's fixed-grid mode (luna-cpp branch
+`codes/athenak/README.md` had its `tests/data/...` paths rewritten to this layout. `yee_vortex/luna/` was made here after v1.0, from runs of
+2026-11-05; its end states are FP64 runs stored as float32 (`yee_vortex/luna/README.md`). `grid_bits/luna/`, `sedov3d/luna/` and
+`sound3d/luna/` (2026-11-19) are LUNA's fixed-grid step and final states in FP64 for luna-cpp's fixed-grid mode (luna-cpp branch
 `fixed-grid`, `scripts/luna_grid_bits.py` and `scripts/luna_grid_refs.py`): a few steps from a state given by an exact formula, against
 which luna-cpp's grid gives the same bits; Sedov 3D at 128³ to 1e4 yr; luna-cpp's 3D sound wave at amplitudes 1e-3 and 1e-6, nx 64 and 128 (the nx 256 states, 2 x 42 MB, are not stored; their sha256 is in the manifest's provenance).
-`luna/grid_verify/` and `luna-cpp/grid_verify/` (2026-12-02) are the 128³ agreement states of luna-cpp's fixed-grid verification against
+`grid_verify/luna/` and `grid_verify/luna-cpp/` (2026-12-02) are the 128³ agreement states of luna-cpp's fixed-grid verification against
 LUNA (luna-cpp `scripts/grid_verify_a100.sh`): Sedov 3D (minmod, MC) and the 3D sound wave (MC, periodic) after 100 FP64 steps from
 LUNA's initial state; LUNA's states, and luna-cpp's default (FMA) build, which agrees to rounding. luna-cpp's bit-exact build gives
 LUNA's bits (sha256 in the npz), so it is not stored; cases with the same bits (floors, reflective walls) are named in the npz.

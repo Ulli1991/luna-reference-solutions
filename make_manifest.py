@@ -7,6 +7,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -18,11 +19,11 @@ AK_LIC = (
 AK_VER = (
     "AthenaK 886dd2a + branch luna_ic (6f269fe4, c0d1427d, c52f88f0), binary build_gpu_lunaic "
     "sha256 e40b2abd...877b; per-run commits, binary, SLURM job, node and GPU in the npz key "
-    "'provenance'; see athenak/README.md"
+    "'provenance'; see codes/athenak/README.md"
 )
 AK_VER_MG = (
     "AthenaK branch luna_ic_mg 7f1c7989 (upstream c5a0d7f9 + luna_ic), binary build_gpu_lunaic_mg "
-    "sha256 fd151e3a...97f2 (self-gravity); see athenak/README.md and the npz key 'provenance'"
+    "sha256 fd151e3a...97f2 (self-gravity); see codes/athenak/README.md and the npz key 'provenance'"
 )
 AK_HOW = (
     "AthenaK runs from LUNA's ICs (pgen luna_ic, LUNA tools/athenak/), reduced with LUNA's test "
@@ -132,6 +133,52 @@ def _gizmo_scheme(basename: str) -> str:
     if basename.startswith("gizmo_mfv"):
         return "MFV"
     return ""
+
+
+_COMMIT_KEY = re.compile(r"commit|git_rev|provenance|version")
+_COMMIT_HASH = re.compile(r"(?<![0-9a-f])[0-9a-f]{7,40}(?![0-9a-f])")
+
+# npz files added before the rule "every run holds the git hash of the code it was run with" that do not
+# carry one. Do not add to this list: a new file without a hash is refused.
+KNOWN_WITHOUT_COMMIT: frozenset[str] = frozenset({
+    "autodiff_examples/luna-cpp/sod_theta_cpp_minmod.npz",
+    "autodiff_examples/luna/sod_theta_luna_minmod.npz",
+    "cosmo_a16_xcheck/arepo/arepo.npz",
+    "cosmo_a16_xcheck/ramses/ramses.npz",
+    "nbody/octupole_ekl_triple/mstar/octupole_ekl_flip.npz",
+    "nbody/pythagorean_3body/mstar/pythagorean_t20.npz",
+    "stellar/luna/stellar_golden.npz",
+    "stellar/luna/stellar_golden_v2.npz",
+    "super_tube_v2/luna-cpp/ic/super_tube_v2_ic_32768.npz",
+    "super_tube_v2/luna-cpp/ic/super_tube_v2_ic_4096.npz",
+    "super_tube_v2/luna-cpp/ic/super_tube_v2_m0_ic_32768.npz",
+    "super_tube_v2/luna-cpp/ic/super_tube_v2_m0_ic_4096.npz",
+    "wd_initial_model/luna/wd_1p0_co_B_profile.npz",
+    "wd_validation/luna/detonation_hydro_co_cpu.128.npz",
+    "wd_validation/luna/detonation_hydro_co_cpu.256.npz",
+    "wd_validation/luna/detonation_hydro_co_cpu.512.npz",
+    "wd_validation/luna/detonation_hydro_he_cpu.128.npz",
+    "wd_validation/luna/detonation_hydro_he_cpu.256.npz",
+    "wd_validation/luna/detonation_hydro_he_cpu.64.npz",
+})
+
+
+def npz_has_commit(file_path: Path) -> bool:
+    """True if a scalar key named like commit / git_rev / provenance / version holds a git hash (7-40 hex digits).
+
+    A text check only: it cannot tell that the hash is the right one, or that every code involved is named."""
+    with zipfile.ZipFile(file_path) as zf:
+        for name in zf.namelist():
+            if not _COMMIT_KEY.search(name.removesuffix(".npy")):
+                continue
+            raw = zf.read(name)
+            if len(raw) > 1 << 20:
+                continue
+            for text in (raw.decode("latin-1"), raw.decode("utf-32-le", errors="ignore") if len(raw) % 4 == 0 else "",
+                         raw[len(raw) % 4:].decode("utf-32-le", errors="ignore")):
+                if _COMMIT_HASH.search(text):
+                    return True
+    return False
 
 
 def npz_keys(file_path: Path) -> set[str]:
@@ -262,13 +309,40 @@ def _nbody_meta(rel_path: str, full_path: Path) -> dict[str, object]:
     }
 
 
+HYDRO_CODES = {
+    "arepo", "athenak", "gizmo", "jaxamr", "luna", "luna-cpp", "microphysics", "pencil", "ramses", "spectral", "tables",
+}
+
+
+def legacy_path(rel_path: str) -> str:
+    """The path a file had before the repository was laid out by problem (schema 1).
+
+    Now:    <problem>/<source-code>/<file>, nbody/<problem>/<source-code>/<file>, codes/<source-code>/README.md
+    Before: <source-code>/<problem>/<file>, nbody/<source-code>/<problem>/<file>, [nbody/]<source-code>/README.md
+    The provenance rules in meta() are written against the old paths, and consumers that still ask for an old
+    path can be served through the manifest's legacy_path field."""
+    parts = rel_path.split("/")
+    if parts[0] == "codes" and len(parts) == 3:
+        code = parts[1]
+        return f"{code}/{parts[2]}" if code in HYDRO_CODES else f"nbody/{code}/{parts[2]}"
+    if parts[0] == "nbody":
+        if len(parts) < 4:
+            raise ManifestError(f"nbody path {rel_path!r} must follow nbody/<problem>/<source_code>/<file>")
+        return "/".join(["nbody", parts[2], parts[1]] + parts[3:])
+    if len(parts) < 3:
+        raise ManifestError(f"path {rel_path!r} must follow <problem>/<source_code>/<file>")
+    if parts[1] not in HYDRO_CODES:
+        raise ManifestError(f"{rel_path}: unknown source code directory {parts[1]!r}")
+    return "/".join([parts[1], parts[0]] + parts[2:])
+
+
 def meta(rel_path: str, root: Path) -> dict[str, object]:
-    """Map relative file path to its manifest provenance metadata."""
-    p = rel_path
+    """Map a file's legacy path (see legacy_path) to its manifest provenance metadata."""
+    p = legacy_path(rel_path)
     b = os.path.basename(p)
 
     if p.startswith("nbody/"):
-        return _nbody_meta(p, root / p)
+        return _nbody_meta(p, root / rel_path)
 
     def row(code: str, ver: str, how: str, prob: str, used: str, lic: str) -> dict[str, object]:
         return {
@@ -483,9 +557,12 @@ def discover_files(root: Path) -> list[str]:
 def build_entry(rel_path: str, root: Path) -> dict[str, object]:
     """Build a single MANIFEST.json file entry preserving exact key order."""
     full_path = root / rel_path
+    if rel_path.endswith(".npz") and not npz_has_commit(full_path) and rel_path not in KNOWN_WITHOUT_COMMIT:
+        raise ManifestError(f"{rel_path}: no git hash of the code it was run with (keys commit / git_rev / provenance / version)")
     info = meta(rel_path, root)
     entry: dict[str, object] = {
         "path": rel_path,
+        "legacy_path": legacy_path(rel_path),
         "sha256": sha256_file(full_path),
         "size": full_path.stat().st_size,
         "source_code": info["source_code"],
@@ -512,7 +589,7 @@ def format_manifest(entries: list[dict[str, object]]) -> str:
     """Format MANIFEST.json matching the exact historical indentation and key layout."""
     lines = [
         "{",
-        ' "schema": 1,',
+        ' "schema": 2,',
         ' "generator": "make_manifest.sh",',
         ' "files": [',
     ]
