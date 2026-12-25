@@ -1,6 +1,6 @@
 # Super-hard 1D tube: GIZMO MFM and MFV
 
-GIZMO runs of luna-cpp's super-hard 1D tube (luna-cpp `research_notes/super_tube_2026-11-10.md`, problem `super-tube` of
+GIZMO runs of luna-cpp's super-hard 1D tube (luna-cpp, problem `super-tube` of
 `scripts/problems_1d.py`), for the comparison with luna-cpp, LUNA and Arepo (`arepo/super_tube/README.md` has the comparison, the
 settings that match and those that cannot). An independent code's run, not a truth.
 

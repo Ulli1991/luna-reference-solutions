@@ -1,6 +1,6 @@
 # Super-hard 1D tube v2: Arepo (t = 0.1)
 
-Arepo runs of luna-cpp's super-hard 1D tube v2 (luna-cpp `research_notes/super_tube_v2_2026-11-18.md`), the version, configuration
+Arepo runs of luna-cpp's super-hard 1D tube v2, the version, configuration
 and walls of `arepo/super_tube/README.md` (developers' master e6227faf, exact Riemann solver, CourantFac 0.4 with the pair term, global
 step, the line and its mirror image), at N = 4096 and 32768 to t = 0.1. An independent code's run, not a truth.
 

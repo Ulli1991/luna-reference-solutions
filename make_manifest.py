@@ -61,7 +61,7 @@ LCPP_HOW = (
 LCPP_LIC = "luna-cpp's own output (BSD-3-Clause, as luna-cpp)"
 
 TUBE_HOW = (
-    "luna-cpp's super-hard 1D tube (luna-cpp research_notes/super_tube_2026-11-10.md, "
+    "luna-cpp's super-hard 1D tube (luna-cpp "
     "scripts/problems_1d.py main 2d08e1e: exact cell averages on N equal-volume cells), N 4096 "
     "and 32768, states at t = 0.1 and 2; driver /raven/u/uli/luna-cpp-tube-codes/scripts "
     "(tube_codes.py, run_one.sh); Raven CPU (Xeon 8360Y, gcc 14, OpenMPI 4); walls, settings, "

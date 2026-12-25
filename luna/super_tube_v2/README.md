@@ -1,6 +1,6 @@
 # Super-hard 1D tube v2: LUNA's runs
 
-LUNA's runs of luna-cpp's super-hard 1D tube v2 (`research_notes/super_tube_v2_2026-11-18.md`, problems `super-tube-v2` and
+LUNA's runs of luna-cpp's super-hard 1D tube v2 (problems `super-tube-v2` and
 `super-v2-<stage>` of `src/hydro/problems_1d.hpp` and `scripts/problems_1d.py`, branch super-tube-v2 df7f5ca). **Regression only,
 not an external reference and not a truth.** At t = 0.1 the stages M, A to G, L, N and V have an exact solution
 (`problems_1d.super2_exact`); SO, S, H and everything at t = 4 have none.

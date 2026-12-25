@@ -2,7 +2,7 @@
 
 Stage L of luna-cpp's super-hard tube v2, alone: one Riemann problem, (rho, v, P) = (1, 0, 0.1) next to (r, 0, 1e-7 r) at x = 0 on
 [-2, 9], gamma = 1.4, open walls, to t = 4, for r = 1e-3, 1e-6, 1e-9 (problems `stage-l-3`, `-6`, `-9` of luna-cpp `problems_1d.hpp`,
-branch stage-l; research_notes/stage_l_2026-11-19.md). Its waves stay within [-1.50, 8.21] to t = 4, so the exact solution holds at every
+branch stage-l). Its waves stay within [-1.50, 8.21] to t = 4, so the exact solution holds at every
 time (luna-cpp `scripts/stage_l.py`, the bisection solver of `problems_1d.riemann`). **Regression only, not external.**
 
 LUNA 60cf841 (main; uncommitted: `docs/history/CODE_NOTES.md` only), jax 0.10.1, MUSCL-Hancock, HLLC, MC (`LIMITER=1`), CFL 0.8, FP64,

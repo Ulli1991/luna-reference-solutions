@@ -1,8 +1,7 @@
 # Derivative examples: luna-cpp's runs
 
 luna-cpp's hand-written tangents and adjoints of its finite-volume step doing work: gradients, sensitivity maps and inverse problems.
-The same examples run in LUNA (JAX), in `luna/autodiff_examples/`. Write-up: luna-cpp `research_notes/autodiff_examples_2026-11-23.md`
-(branch `autodiff-examples`). **Regression only, not external.**
+The same examples run in LUNA (JAX), in `luna/autodiff_examples/`; luna-cpp's are on its branch `autodiff-examples`. **Regression only, not external.**
 
 ## sod_theta_cpp_minmod.npz
 

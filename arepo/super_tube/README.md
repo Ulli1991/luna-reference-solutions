@@ -1,6 +1,6 @@
 # Super-hard 1D tube: Arepo, and how the Arepo and GIZMO runs compare with luna-cpp and LUNA
 
-Arepo runs of luna-cpp's super-hard 1D tube (luna-cpp `research_notes/super_tube_2026-11-10.md`, problem `super-tube` of
+Arepo runs of luna-cpp's super-hard 1D tube (luna-cpp, problem `super-tube` of
 `scripts/problems_1d.py`): gamma = 1.4 on [0, 33.2], stages A to H, left wall open, right wall reflecting, states at t = 0.1 and
 t = 2, N = 4096 and 32768. An independent code's run, not a truth. GIZMO's runs are in `gizmo/super_tube/`.
 

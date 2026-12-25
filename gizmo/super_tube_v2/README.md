@@ -1,6 +1,6 @@
 # Super-hard 1D tube v2: GIZMO MFM and MFV on four branches (t = 0.1)
 
-GIZMO runs of luna-cpp's super-hard 1D tube v2 (luna-cpp `research_notes/super_tube_v2_2026-11-18.md`; LUNA's and luna-cpp's runs in
+GIZMO runs of luna-cpp's super-hard 1D tube v2 (LUNA's and luna-cpp's runs in
 `luna/super_tube_v2/` and `luna-cpp/super_tube_v2/`), for comparison. An independent code's run, not a truth.
 
 **The m0 tube.** GIZMO cannot hold stage M: the Mach 1e4 stream leaves through the open wall at x = 0, and GIZMO has no open wall
